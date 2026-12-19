@@ -1,0 +1,10 @@
+doimus-alarmo
+Copyright 2026 the doimus-alarmo contributors
+
+This project is inspired by Alarmo (https://github.com/nielsfaber/alarmo),
+published by nielsfaber under Apache-2.0 (Apache License, Version 2.0).
+
+Reimplemented for Doimus; no upstream code included; statement of changes:
+independent state machine and Doimus plugin contract.
+
+This plugin is licensed under the Apache License, Version 2.0. See LICENSE.md.

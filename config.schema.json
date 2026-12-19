@@ -1,0 +1,63 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "pin": {
+        "type": "string",
+        "title": "Disarm code",
+        "format": "password",
+        "required": true,
+        "description": "Needed to disarm after an alarm has triggered."
+      },
+      "default_mode": {
+        "type": "string",
+        "title": "Switch arms in mode",
+        "default": "away",
+        "oneOf": [
+          { "title": "Away", "enum": ["away"] },
+          { "title": "Home", "enum": ["home"] },
+          { "title": "Night", "enum": ["night"] }
+        ],
+        "description": "Which mode the app switch arms."
+      },
+      "sensor_ids": {
+        "type": "string",
+        "title": "Sensor device IDs",
+        "placeholder": "door-1, motion-2",
+        "description": "Comma-separated device IDs. Empty uses all matching sensors."
+      },
+      "sensor_types": {
+        "type": "string",
+        "title": "Sensor types to watch",
+        "default": "contact,motion",
+        "description": "Comma-separated: contact, motion."
+      },
+      "rooms": {
+        "type": "string",
+        "title": "Rooms to watch",
+        "description": "Comma-separated room names. Empty means every room."
+      },
+      "siren_device_id": {
+        "type": "string",
+        "title": "Siren device ID",
+        "description": "Optional switch device ID to turn on when triggered."
+      },
+      "exit_delay_seconds": {
+        "type": "integer",
+        "title": "Exit delay (seconds)",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 600,
+        "description": "Time to leave before arming completes."
+      },
+      "entry_delay_seconds": {
+        "type": "integer",
+        "title": "Entry delay (seconds)",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 600,
+        "description": "Time to disarm after a sensor opens."
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "doimus-alarmo",
+  "version": "0.1.0",
+  "description": "Local virtual alarm panel driven by the hub's existing contact and motion sensors",
+  "license": "Apache-2.0",
+  "main": "index.js",
+  "doimus": {
+    "type": "native",
+    "permissions": [
+      "devices:read",
+      "devices:write",
+      "devices:virtual"
+    ],
+    "test_action": "testConfig",
+    "actions": [
+      {
+        "name": "alarmo.arm",
+        "label": "Arm alarm",
+        "scope": "device"
+      },
+      {
+        "name": "alarmo.disarm",
+        "label": "Disarm alarm",
+        "scope": "device"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=dot test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/doimushome/doimus-alarmo.git"
+  },
+  "bugs": "https://github.com/doimushome/doimus-alarmo/issues",
+  "homepage": "https://github.com/doimushome/doimus-alarmo#readme"
+}
