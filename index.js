@@ -146,7 +146,7 @@ function publish(current) {
       type: "alarm_panel",
       capabilities: ["on", "selected_mode", "alarm"],
       state: patch,
-      metadata: { virtual: true, kind: "intelligence", subtitle, ui: PANEL_UI },
+      metadata: { virtual: true, kind: "intelligence", icon: "lock", subtitle, ui: PANEL_UI },
     });
   }
 }
