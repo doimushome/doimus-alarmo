@@ -18,8 +18,10 @@ you already have and does not add hardware, an account or a cloud service.
 
 ## Setup
 
-1. Install the plugin and set a **Disarm code**. Keep it somewhere safe: it is
-   masked in the app and is never written to device state or logs.
+1. Install the plugin. **Disarm code** is optional: leave it empty to let the
+   app switch arm and disarm at any time, or set one to require the code after
+   an alarm has triggered. Keep it somewhere safe: it is masked in the app and
+   is never written to device state or logs.
 2. Choose which mode the app switch arms (away by default). You can also pick
    Away / Home / Night directly on the panel card while it is disarmed.
 3. Pick sensors. Leave **Sensor device IDs** empty to use every contact/motion
@@ -28,7 +30,7 @@ you already have and does not add hardware, an account or a cloud service.
 4. Optionally enter the device id of a siren/switch. It is only commanded if
    that device declares the `on` capability.
 5. Set the exit and entry delays (the same values apply to every mode).
-6. Save the form: the app runs the connection check and reports whether the code and sensors are ready.
+6. Save the form: the app runs the connection check and reports whether the sensors are ready (and notes when no disarm code is set).
 
 Arm from the panel's switch, the **Arm alarm** button on the panel card (which
 uses the selected mode), or the `alarmo.arm` action with `{"mode":"home"}`.
@@ -40,7 +42,8 @@ The code is never a device-state value: the switch's `on` key accepts only
 true/false, so a string sent there is ignored rather than persisted. Five wrong
 codes lock the code for 30 seconds. Automations cannot invoke plugin actions in
 the current app, so the panel's code field and the `alarmo.disarm` action are
-the code-bearing paths.
+the code-bearing paths. With no code set, the switch is the disarm channel and
+the `alarmo.disarm` action needs no `pin` parameter.
 
 ## v1 limits — please read
 
@@ -48,8 +51,10 @@ the code-bearing paths.
   gives the Intelligence detail sheet arm-mode tiles, a masked code field and
   phase/sensor readouts. There is still no per-sensor bypass screen, alarm
   history or dedicated notification UX.
-- The on/off switch still cannot carry a PIN. After a trigger it refuses, so
-  use the code field plus **Disarm alarm**, or an action/automation.
+- The on/off switch cannot carry a PIN. When a disarm code is set it refuses to
+  disarm after a trigger, so use the code field plus **Disarm alarm**, or an
+  action/automation. With no code set, the switch disarms freely (and can
+  re-arm a pending or triggered panel).
 - Only contact and motion state keys drive the alarm. No smoke, water, glass
   break, tamper, duress, chime or per-zone scheduling.
 - The panel's `phase` (armed, pending, triggered) is visible in the app but is

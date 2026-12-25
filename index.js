@@ -165,17 +165,11 @@ function arm(current, mode, pin) {
     publish(current);
     return false;
   }
-  // A plain switch cannot carry a PIN. Never let it cancel an entry delay or
-  // silently re-arm after a trigger — that would defeat the disarm code.
+  // With a disarm code set, a plain switch cannot carry it: never let the
+  // switch cancel an entry delay or silently re-arm after a trigger, or that
+  // would defeat the code. With no code, the switch is the disarm channel.
   if ((current.phase === "pending" || current.phase === "triggered") && !pinMatches(current, pin)) {
     log("warn", "Disarm code required before arming again");
-    publish(current);
-    return false;
-  }
-  if (!current.cfg.pin) {
-    log("error", "Set a disarm code in the plugin config before arming");
-    // The hub already wrote `on: true` when the command arrived: republish so
-    // the switch does not claim armed while the panel is disarmed.
     publish(current);
     return false;
   }
@@ -285,10 +279,12 @@ function evaluateSensors(current) {
 }
 
 // A short numeric code is the only thing between an intruder and the siren,
-// so a wrong guess costs: after MAX_PIN_ATTEMPTS the code is refused for
-// PIN_LOCKOUT_MS. A right code clears the streak.
+// so when one is configured a wrong guess costs: after MAX_PIN_ATTEMPTS the
+// code is refused for PIN_LOCKOUT_MS. A right code clears the streak. With no
+// code configured the switch is the disarm channel, so nothing is checked.
 function pinMatches(current, supplied) {
-  if (!current.cfg.pin || typeof supplied !== "string") return false;
+  if (!current.cfg.pin) return true;
+  if (typeof supplied !== "string") return false;
   if (current.lockedUntil > Date.now()) return false;
   if (supplied === current.cfg.pin) {
     current.failedPins = 0;
@@ -404,16 +400,18 @@ function start(config, api) {
       const current = state;
       if (!current) return { ok: false, message: "Plugin is not running." };
       if (action === "testConfig") {
-        if (!current.cfg.pin) return { ok: false, message: "Set a disarm code in the config." };
         const count = selectedSensors(current).length;
         if (!count) return { ok: false, message: "No contact or motion sensors found yet." };
+        if (!current.cfg.pin) {
+          return { ok: true, message: `Ready — watching ${count} sensor${count === 1 ? "" : "s"}. No disarm code set; the app switch disarms at any time.` };
+        }
         return { ok: true, message: `Ready — watching ${count} sensor${count === 1 ? "" : "s"}.` };
       }
       if (action === "alarmo.arm") {
         const mode = String(params.mode || current.selectedMode).toLowerCase();
         return arm(current, mode, params.pin)
           ? { ok: true, message: `Arming ${mode}.` }
-          : { ok: false, message: "Choose away, home or night mode and set a disarm code." };
+          : { ok: false, message: "Choose away, home or night mode, and supply the disarm code after an alarm." };
       }
       if (action === "alarmo.disarm") {
         if (!pinMatches(current, params.pin)) {

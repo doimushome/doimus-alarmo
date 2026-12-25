@@ -6,8 +6,7 @@
         "type": "string",
         "title": "Disarm code",
         "format": "password",
-        "required": true,
-        "description": "Needed to disarm after an alarm has triggered."
+        "description": "Optional. Leave empty to let the app switch arm and disarm at any time. When set, the code is required to disarm after an alarm has triggered."
       },
       "default_mode": {
         "type": "string",

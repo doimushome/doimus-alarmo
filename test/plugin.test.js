@@ -179,16 +179,49 @@ describe("state machine", () => {
     plugin.stop();
   });
 
-  test("a refused arm republishes the real state instead of the hub's stale switch", async () => {
+  test("without a disarm code the panel arms and disarms from the switch", async () => {
     const cfg = { ...CONFIG, pin: "" };
     const h = makeHarness(cfg, { devices: devices() });
     plugin.start(cfg, h.api);
     await h.boot();
+    const ready = await h.action("testConfig");
+    assert.strictEqual(ready.ok, true, "testConfig does not require a PIN");
+    assert.match(ready.message, /No disarm code set/);
+
     h.command(STATUS_ID, "on", true);
-    const last = h.lastStatus();
-    assert.strictEqual(last.state.on, false, "switch cannot claim armed while the panel is disarmed");
-    assert.strictEqual(last.state.phase, "disarmed");
-    assert.ok(h.logs.some((l) => l.level === "error" && /disarm code/.test(l.message)));
+    assert.strictEqual(plugin.__status().phase, "arming", "no PIN is needed to arm");
+    await wait(90);
+    assert.strictEqual(plugin.__status().phase, "armed");
+    assert.strictEqual(h.lastStatus().state.on, true);
+
+    h.emit(sensorEvent("door-1", "contact", true));
+    assert.strictEqual(plugin.__status().phase, "pending");
+    h.command(STATUS_ID, "on", false);
+    assert.strictEqual(plugin.__status().phase, "disarmed", "the switch disarms without a code");
+    plugin.stop();
+  });
+
+  test("without a disarm code a triggered panel can be re-armed or disarmed from the switch", async () => {
+    const cfg = { ...CONFIG, pin: "" };
+    const h = makeHarness(cfg, { devices: devices() });
+    plugin.start(cfg, h.api);
+    await h.boot();
+    await armAndSettle(h);
+    h.emit(sensorEvent("door-1", "contact", true));
+    await wait(90);
+    assert.strictEqual(plugin.__status().phase, "triggered");
+
+    h.command(STATUS_ID, "on", true);
+    assert.strictEqual(plugin.__status().phase, "arming", "the switch re-arms without a code");
+    await wait(90);
+    assert.strictEqual(plugin.__status().phase, "armed");
+    assert.deepStrictEqual(h.commandsFor("siren-1").at(-1), { id: "siren-1", key: "on", value: false }, "re-arming silences the siren");
+
+    h.command(STATUS_ID, "on", false);
+    assert.strictEqual(plugin.__status().phase, "disarmed");
+
+    const res = await h.action("alarmo.disarm");
+    assert.strictEqual(res.ok, true, "the disarm action needs no code when none is set");
     plugin.stop();
   });
 
@@ -318,6 +351,7 @@ describe("sensor and manual changes", () => {
 
     h.command(STATUS_ID, "on", false);
     assert.strictEqual(plugin.__status().phase, "pending", "the switch alone cannot disarm after a trigger");
+    assert.strictEqual(h.lastStatus().state.on, true, "the switch republishes as still armed");
     const res = await h.action("alarmo.disarm", { pin: CONFIG.pin });
     assert.strictEqual(res.ok, true);
     assert.strictEqual(plugin.__status().phase, "disarmed", "the code disarms manually");
