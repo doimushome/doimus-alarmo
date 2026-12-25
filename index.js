@@ -33,13 +33,11 @@ const PANEL_UI = {
 let state = null;
 
 function log(level, message) {
-  if (state && state.api && typeof state.api.log === "function") {
-    state.api.log(level, `[Alarmo] ${message}`);
-  }
+  state?.api?.log?.(level, `[Alarmo] ${message}`);
 }
 
 function list(value) {
-  return String(value == null ? "" : value)
+  return String(value ?? "")
     .split(",")
     .map((part) => part.trim().toLowerCase())
     .filter(Boolean);
@@ -57,7 +55,7 @@ function readConfig(raw) {
   const types = list(cfg.sensor_types).filter((key) => SENSOR_KEYS.includes(key));
   const mode = String(cfg.default_mode || "away").toLowerCase();
   return {
-    pin: String(cfg.pin == null ? "" : cfg.pin),
+    pin: String(cfg.pin ?? ""),
     defaultMode: MODES.includes(mode) ? mode : "away",
     sensorIds: list(cfg.sensor_ids),
     sensorTypes: types.length ? types : SENSOR_KEYS.slice(),
@@ -309,7 +307,7 @@ function pinMatches(current, supplied) {
 
 function start(config, api) {
   stop();
-  const cfg = readConfig(config || (api.getConfig && api.getConfig()));
+  const cfg = readConfig(config || api.getConfig?.());
   state = {
     api,
     cfg,
@@ -336,7 +334,7 @@ function start(config, api) {
       const current = state;
       if (!current || id !== STATUS_ID) return;
       if (key === "selected_mode") {
-        const mode = String(value == null ? "" : value).toLowerCase();
+        const mode = String(value ?? "").toLowerCase();
         if (current.phase !== "disarmed") {
           log("warn", "Arm mode can only change while disarmed");
           return;
